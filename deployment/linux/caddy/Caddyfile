@@ -1,0 +1,31 @@
+{
+	admin off
+}
+
+infinity.orvantalaskir.com {
+	encode zstd gzip
+	request_body {
+		max_size 25MB
+	}
+	@private path /health /docs* /redoc* /openapi.json /api/v1/providers/diagnostics /internal/* /api/v1/demo/events* /backend* /reports* /backups* /logs* /private* /admin*
+	@private_files path_regexp private_files (?i)(^|/)(\.env[^/]*|\.git[^/]*|[^/]+\.(db|sqlite3?|log|pem|key|bak|backup|zip|tar|gz|7z|py|pdf|xlsx|csv|docx|wav|mp3))$
+	route {
+		respond @private 404
+		respond @private_files 404
+		reverse_proxy /api/* 127.0.0.1:8000 {
+			header_up X-Forwarded-For {http.request.remote.host}
+			header_up X-Forwarded-Proto {http.request.scheme}
+			header_up X-Real-IP {http.request.remote.host}
+		}
+		root * /var/www/infinity-ai/current
+		try_files {path} /index.html
+		file_server
+		header {
+			X-Content-Type-Options nosniff
+			Referrer-Policy strict-origin-when-cross-origin
+			X-Frame-Options DENY
+			Permissions-Policy "camera=(), geolocation=(), payment=()"
+			-Server
+		}
+	}
+}

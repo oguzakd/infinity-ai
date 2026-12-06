@@ -1,0 +1,44 @@
+[Unit]
+Description=Infinity AI FastAPI backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=infinity-ai
+Group=infinity-ai
+WorkingDirectory=/opt/infinity-ai/current/backend
+EnvironmentFile=/etc/infinity-ai/backend.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/infinity-ai/current/backend/.venv/bin/python -m app.run_backend
+Restart=on-failure
+RestartSec=5s
+TimeoutStartSec=90s
+TimeoutStopSec=30s
+KillSignal=SIGINT
+UMask=0077
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=infinity-ai
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadWritePaths=/var/lib/infinity-ai
+MemoryMax=2G
+TasksMax=64
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

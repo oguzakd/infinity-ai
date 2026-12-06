@@ -1,0 +1,26 @@
+{$DOMAIN} {
+	root * {$WEB_ROOT}
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "microphone=(self)"
+	}
+	route {
+		@privateDiagnostics path /api/v1/providers/diagnostics* /health /docs* /redoc* /openapi.json /internal/* /api/v1/demo/events/* /ollama* /api/ollama*
+		respond @privateDiagnostics 404
+		@privateFiles path_regexp privateFiles (?i)(^|/)(\.env[^/]*|\.git[^/]*|\.private[^/]*|\.codex|\.agents|\.github|backend|app|src|tests|migrations|scripts|docs|deployment|reports|logs|backups)(/|$)|\.(db|sqlite|sqlite3|log|bak|backup|py|pyc|dart|md|toml|ini|ps1|ya?ml|lock|map|zip|tar|gz|7z|pdf|xlsx|csv|docx)$|(^|/)(package(-lock)?\.json|README[^/]*|AGENTS\.md)$
+		respond @privateFiles 404
+		@backend path /health /api/*
+		request_body @backend {
+			max_size 25MB
+		}
+		reverse_proxy @backend 127.0.0.1:8000 {
+			header_up X-Forwarded-For {http.request.remote.host}
+		}
+		try_files {path} /index.html
+		file_server
+	}
+}
